@@ -28,7 +28,7 @@ class Create extends BasicCreateAction {
   private function getContent(array $item): string {
     $content = NULL;
     if (!empty($item['file_id'])) {
-      $file = File::get()
+      $file = File::get($this->getCheckPermissions())
         ->addSelect('content')
         ->addWhere('id', '=', $item['file_id'])
         ->execute()

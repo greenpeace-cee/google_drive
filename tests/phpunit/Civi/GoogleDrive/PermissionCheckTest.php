@@ -9,8 +9,8 @@ use Civi\GoogleDrive\Test\GoogleDriveTestCase;
 /**
  * Who can upload files.
  *
- * The token is used without OAuth permissions: the action's own permission
- * decides.
+ * The File record is loaded with the caller's checkPermissions. The token is
+ * used without OAuth permissions.
  *
  * @group headless
  */
@@ -43,21 +43,28 @@ class PermissionCheckTest extends GoogleDriveTestCase {
     $this->assertSame('Bearer ' . self::ACCESS_TOKEN, $this->googleApi->getRequests()[0]->getHeaderLine('Authorization'));
   }
 
+  public function testUncheckedCallNeedsNoPermissions(): void {
+    $this->queueUploadResponse('drive-file-1');
+    $this->loginWithPermissions([]);
+
+    $this->assertSame('drive-file-1', $this->upload(FALSE)['id']);
+  }
+
   public function providerMissingPermission(): array {
     return [
-      'entity default' => ['administer CiviCRM', TRUE],
-      'File record, unchecked call' => ['access uploaded files', FALSE],
+      'entity default' => ['administer CiviCRM'],
+      'File record' => ['access uploaded files'],
     ];
   }
 
   /**
    * @dataProvider providerMissingPermission
    */
-  public function testUploadNeedsPermission(string $missingPermission, bool $checkPermissions): void {
+  public function testUploadNeedsPermission(string $missingPermission): void {
     $this->loginWithPermissions(array_values(array_diff(self::PERMISSIONS, [$missingPermission])));
 
     $this->expectException(UnauthorizedException::class);
-    $this->upload($checkPermissions);
+    $this->upload(TRUE);
   }
 
 }
