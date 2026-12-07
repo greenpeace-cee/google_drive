@@ -24,14 +24,18 @@ abstract class GoogleDriveTestCase extends TestCase implements HeadlessInterface
   protected $googleApi;
 
   /**
-   * @var string
+   * Original values of the upload dir settings.
+   *
+   * @var string[]
    */
-  private $originalUploadDir;
+  private $originalDirs = [];
 
   /**
-   * @var string
+   * Temporary upload dirs, by setting name.
+   *
+   * @var string[]
    */
-  protected $uploadDir;
+  private $uploadDirs = [];
 
   /**
    * @var callable|null
@@ -50,10 +54,13 @@ abstract class GoogleDriveTestCase extends TestCase implements HeadlessInterface
     parent::setUp();
     $this->googleApi = new FakeGoogleApi();
     $config = \CRM_Core_Config::singleton();
-    $this->originalUploadDir = $config->customFileUploadDir;
-    $this->uploadDir = sys_get_temp_dir() . '/google_drive_test_' . bin2hex(random_bytes(4)) . '/';
-    mkdir($this->uploadDir);
-    $config->customFileUploadDir = $this->uploadDir;
+    // Private files are in customFileUploadDir, public ones in imageUploadDir.
+    foreach (['customFileUploadDir', 'imageUploadDir'] as $setting) {
+      $this->originalDirs[$setting] = $config->$setting;
+      $this->uploadDirs[$setting] = sys_get_temp_dir() . '/google_drive_test_' . bin2hex(random_bytes(4)) . '/';
+      mkdir($this->uploadDirs[$setting]);
+      $config->$setting = $this->uploadDirs[$setting];
+    }
   }
 
   protected function tearDown(): void {
@@ -61,9 +68,11 @@ abstract class GoogleDriveTestCase extends TestCase implements HeadlessInterface
       \Civi::dispatcher()->removeListener('hook_civicrm_oauthProviders', $this->tokenProviderListener);
     }
     \Civi::cache('long')->delete('OAuthProvider_list');
-    \CRM_Core_Config::singleton()->customFileUploadDir = $this->originalUploadDir;
-    array_map('unlink', glob($this->uploadDir . '*'));
-    rmdir($this->uploadDir);
+    foreach ($this->uploadDirs as $setting => $dir) {
+      \CRM_Core_Config::singleton()->$setting = $this->originalDirs[$setting];
+      array_map('unlink', glob($dir . '*'));
+      rmdir($dir);
+    }
     \CRM_Core_Config::singleton()->userPermissionClass->permissions = NULL;
     \CRM_Core_Session::singleton()->set('userID', NULL);
     parent::tearDown();
@@ -120,14 +129,25 @@ abstract class GoogleDriveTestCase extends TestCase implements HeadlessInterface
   /**
    * Creates a File record with its content in the upload dir.
    *
+   * @param string|null $content
+   *   NULL creates the record without a file.
+   * @param bool $isPublic
+   *
    * @return int
    *   The file ID.
    */
-  protected function createFile(string $content): int {
+  protected function createFile(?string $content, bool $isPublic = FALSE): int {
     $uri = 'test_' . bin2hex(random_bytes(4)) . '.pdf';
-    file_put_contents($this->uploadDir . $uri, $content);
+    if ($content !== NULL) {
+      $dir = $this->uploadDirs[$isPublic ? 'imageUploadDir' : 'customFileUploadDir'];
+      file_put_contents($dir . $uri, $content);
+    }
     // API4 refuses to set uri since 6.13.
-    return (int) \CRM_Core_BAO_File::writeRecord(['uri' => $uri, 'mime_type' => 'application/pdf'])->id;
+    return (int) \CRM_Core_BAO_File::writeRecord([
+      'uri' => $uri,
+      'mime_type' => 'application/pdf',
+      'is_public' => $isPublic,
+    ])->id;
   }
 
   /**

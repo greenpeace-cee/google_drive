@@ -1,8 +1,7 @@
 <?php
 namespace Civi\Api4\Action\GoogleDriveFile;
 
-use Civi\Api4\Action\Action;
-use Civi\Api4\Action\Generic;
+use Civi\Api4\File;
 use Civi\Api4\Generic\BasicCreateAction;
 use Civi\Api4\Utils\GoogleDriveTrait;
 
@@ -10,21 +9,7 @@ class Create extends BasicCreateAction {
   use GoogleDriveTrait;
 
   protected function writeRecord($item) {
-    if (!empty($item['file_id'])) {
-      $file = \Civi\Api4\File::get()
-        ->addSelect('uri')
-        ->addWhere('id', '=', $item['file_id'])
-        ->execute()
-        ->single();
-      $path = \CRM_Core_Config::singleton()->customFileUploadDir . $file['uri'];
-      $content = file_get_contents($path);
-    }
-    else if (!empty($item['file_base64'])) {
-      $content = base64_decode($item['file_base64']);
-    }
-    if (empty($content)) {
-      throw new \Exception('No file provided');
-    }
+    $content = $this->getContent($item);
     $service = $this->getDriveService($item);
     $fileMetadata = new \Google\Service\Drive\DriveFile([
       'name' => $item['name'],
@@ -38,6 +23,31 @@ class Create extends BasicCreateAction {
     ]);
     $this->addFileToResponse($file, $item);
     return $item;
+  }
+
+  private function getContent(array $item): string {
+    $content = NULL;
+    if (!empty($item['file_id'])) {
+      $file = File::get()
+        ->addSelect('content')
+        ->addWhere('id', '=', $item['file_id'])
+        ->execute()
+        ->first();
+      if ($file === NULL) {
+        throw new \CRM_Core_Exception("File {$item['file_id']} does not exist");
+      }
+      if ($file['content'] === NULL) {
+        throw new \CRM_Core_Exception("File {$item['file_id']} is missing on disk");
+      }
+      $content = $file['content'];
+    }
+    elseif (!empty($item['file_base64'])) {
+      $content = base64_decode($item['file_base64']);
+    }
+    if (empty($content)) {
+      throw new \CRM_Core_Exception('No file provided');
+    }
+    return $content;
   }
 
 }

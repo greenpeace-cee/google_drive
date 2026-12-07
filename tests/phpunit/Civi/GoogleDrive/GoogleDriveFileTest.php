@@ -121,6 +121,58 @@ class GoogleDriveFileTest extends GoogleDriveTestCase {
     $this->assertSame('from the file record', FakeGoogleApi::getMultipartParts($upload)[1]['body']);
   }
 
+  public function testUploadsPublicFile(): void {
+    $tokenId = $this->createToken();
+    $fileId = $this->createFile('public content', TRUE);
+    $this->queueUploadResponse('drive-file-5');
+
+    GoogleDriveFile::create(FALSE)
+      ->setValues([
+        'token_id' => $tokenId,
+        'parents' => ['folder-1'],
+        'mime_type' => 'application/pdf',
+        'file_id' => $fileId,
+        'name' => 'public.pdf',
+      ])
+      ->execute();
+
+    [$upload] = $this->googleApi->getRequests();
+    $this->assertSame('public content', FakeGoogleApi::getMultipartParts($upload)[1]['body']);
+  }
+
+  public function providerMissingFile(): array {
+    return [
+      'no file on disk' => [FALSE, 'File %d is missing on disk'],
+      'no File record' => [TRUE, 'File %d does not exist'],
+    ];
+  }
+
+  /**
+   * @dataProvider providerMissingFile
+   */
+  public function testRejectsMissingFile(bool $unknownId, string $expectedMessage): void {
+    $tokenId = $this->createToken();
+    $fileId = $this->createFile(NULL) + ($unknownId ? 1000 : 0);
+
+    $error = NULL;
+    try {
+      GoogleDriveFile::create(FALSE)
+        ->setValues([
+          'token_id' => $tokenId,
+          'parents' => ['folder-1'],
+          'mime_type' => 'application/pdf',
+          'file_id' => $fileId,
+          'name' => 'missing.pdf',
+        ])
+        ->execute();
+    }
+    catch (\CRM_Core_Exception $e) {
+      $error = $e->getMessage();
+    }
+    $this->assertSame(sprintf($expectedMessage, $fileId), $error);
+    $this->assertSame([], $this->googleApi->getRequests());
+  }
+
   public function providerMissingContent(): array {
     return [
       'neither file_id nor file_base64' => [[]],
@@ -149,7 +201,7 @@ class GoogleDriveFileTest extends GoogleDriveTestCase {
         ])
         ->execute();
     }
-    catch (\Exception $e) {
+    catch (\CRM_Core_Exception $e) {
       $error = $e->getMessage();
     }
     $this->assertSame('No file provided', $error);
