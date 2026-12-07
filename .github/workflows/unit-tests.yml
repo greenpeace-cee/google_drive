@@ -1,0 +1,17 @@
+name: "Run unit tests"
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  tests:
+    uses: greenpeace-cee/civi-ci/.github/workflows/tests.yml@main
+    with:
+      civicrm: '["6.21", "master"]'
+      php: '["8.5"]'
+      install-script: |
+        composer install --working-dir="$EXT_DIR/$EXTENSION" --no-dev --no-interaction --no-progress
+        cv en "$EXTENSION"

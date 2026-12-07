@@ -4,6 +4,19 @@
 
 This is an [extension for CiviCRM](https://docs.civicrm.org/sysadmin/en/latest/customize/extensions/), licensed under [AGPL-3.0](LICENSE.txt).
 
+## Requirements
+
+* PHP 8.5+
+* CiviCRM 6.21+
+
+## Installation
+
+Install the PHP libraries in the extension directory before enabling it:
+
+```bash
+composer install --no-dev
+```
+
 ## Getting Started
 
 This extension uses the `oauth-client` core extension and adds a
@@ -19,6 +32,9 @@ this extension supports the following APIs:
   in CiviCRM or the base64-encoded contents of a file.
 - `GoogleDrivePermission.create`: Share a file with users, groups, whole domains or anyone with the link to the file.
 
+Both APIs require the permission `administer CiviCRM`. Uploading a `File` record
+also requires `access uploaded files`.
+
 The following example shows how to upload a file to Google Drive
 and then share it with a specific email address via API chaining:
 
@@ -28,6 +44,7 @@ $results = \Civi\Api4\GoogleDriveFile::create(FALSE)
   ->addValue('parents', [
     '12345_aBcDeFgHiLmNoPqRsT6789', // Parent folder(s) in Google Drive. Can be obtained using Google Drive's Web UI.
   ])
+  ->addValue('name', 'contract.pdf')
   ->addValue('mime_type', 'application/pdf')
   ->addValue('file_id', 1) // ID of the CiviCRM File entity you wish to upload. file_base64 is also supported as an alternative
   ->addChain('drive_permission', \Civi\Api4\GoogleDrivePermission::create(TRUE)
@@ -42,3 +59,11 @@ $results = \Civi\Api4\GoogleDriveFile::create(FALSE)
 
 For more details on available parameters and values, please refer to the API
 documentation available in the API Explorer.
+
+## Development
+
+Run the tests in a buildkit/civibuild environment, after `composer install`:
+
+```bash
+CIVICRM_UF=UnitTests phpunit9
+```

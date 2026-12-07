@@ -9,6 +9,18 @@
         }
     ],
     "require": {
-        "google/apiclient": "^2.15.0"
+        "google/apiclient": "^2.20",
+        "firebase/php-jwt": "^7.0",
+        "guzzlehttp/guzzle": "^7.15.2",
+        "guzzlehttp/promises": "^2.5.1",
+        "guzzlehttp/psr7": "^2.13"
+    },
+    "scripts": {
+        "pre-autoload-dump": "Google\\Task\\Composer::cleanup"
+    },
+    "extra": {
+        "google/apiclient-services": [
+            "Drive"
+        ]
     }
 }

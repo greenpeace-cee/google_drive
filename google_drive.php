@@ -7,8 +7,6 @@ if (file_exists($autoload)) {
   require_once $autoload;
 }
 
-use CRM_GoogleDrive_ExtensionUtil as E;
-
 /**
  * Implements hook_civicrm_config().
  *
@@ -49,6 +47,6 @@ function google_drive_civicrm_oauthProviders(&$providers) {
       'scopeSeparator' => ' ',
       'scopes' => ['https://www.googleapis.com/auth/drive'],
       'prompt' => 'select_account consent',
-    ]
+    ],
   ];
 }
