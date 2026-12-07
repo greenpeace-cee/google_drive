@@ -140,7 +140,7 @@ class GoogleDriveFileTest extends GoogleDriveTestCase {
     $this->assertSame('public content', FakeGoogleApi::getMultipartParts($upload)[1]['body']);
   }
 
-  public function providerMissingFile(): array {
+  public static function providerMissingFile(): array {
     return [
       'no file on disk' => [FALSE, 'File %d is missing on disk'],
       'no File record' => [TRUE, 'File %d does not exist'],
@@ -173,7 +173,7 @@ class GoogleDriveFileTest extends GoogleDriveTestCase {
     $this->assertSame([], $this->googleApi->getRequests());
   }
 
-  public function providerMissingContent(): array {
+  public static function providerMissingContent(): array {
     return [
       'neither file_id nor file_base64' => [[]],
       'empty base64' => [['file_base64' => '']],

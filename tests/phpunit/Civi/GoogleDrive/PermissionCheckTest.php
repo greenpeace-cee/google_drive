@@ -50,7 +50,7 @@ class PermissionCheckTest extends GoogleDriveTestCase {
     $this->assertSame('drive-file-1', $this->upload(FALSE)['id']);
   }
 
-  public function providerMissingPermission(): array {
+  public static function providerMissingPermission(): array {
     return [
       'entity default' => ['administer CiviCRM'],
       'File record' => ['access uploaded files'],

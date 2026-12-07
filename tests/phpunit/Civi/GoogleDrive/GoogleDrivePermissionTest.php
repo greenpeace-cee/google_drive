@@ -11,7 +11,7 @@ use Civi\GoogleDrive\Test\GoogleDriveTestCase;
  */
 class GoogleDrivePermissionTest extends GoogleDriveTestCase {
 
-  public function providerPermissions(): array {
+  public static function providerPermissions(): array {
     return [
       'user, notified' => [
         ['type' => 'user', 'role' => 'writer', 'email' => 'someone@example.org', 'send_notification_email' => TRUE],
