@@ -85,6 +85,28 @@ class GoogleDrivePermissionTest extends GoogleDriveTestCase {
     $this->assertSame(strtotime('2027-01-15 10:30:00'), strtotime($expiration));
   }
 
+  public function testRejectsInvalidExpiration(): void {
+    $tokenId = $this->createToken();
+
+    try {
+      GoogleDrivePermission::create(FALSE)
+        ->setValues([
+          'token_id' => $tokenId,
+          'id' => 'drive-file-1',
+          'type' => 'user',
+          'role' => 'reader',
+          'email' => 'someone@example.org',
+          'expiration' => 'next blursday',
+        ])
+        ->execute();
+      $this->fail('Expected an exception');
+    }
+    catch (\CRM_Core_Exception $e) {
+      $this->assertSame('Invalid expiration: next blursday', $e->getMessage());
+    }
+    $this->assertSame([], $this->googleApi->getRequests());
+  }
+
   public function testFailsOnGoogleError(): void {
     $tokenId = $this->createToken();
     $this->googleApi->queue(400, [
