@@ -28,6 +28,7 @@ $results = \Civi\Api4\GoogleDriveFile::create(FALSE)
   ->addValue('parents', [
     '12345_aBcDeFgHiLmNoPqRsT6789', // Parent folder(s) in Google Drive. Can be obtained using Google Drive's Web UI.
   ])
+  ->addValue('name', 'contract.pdf')
   ->addValue('mime_type', 'application/pdf')
   ->addValue('file_id', 1) // ID of the CiviCRM File entity you wish to upload. file_base64 is also supported as an alternative
   ->addChain('drive_permission', \Civi\Api4\GoogleDrivePermission::create(TRUE)

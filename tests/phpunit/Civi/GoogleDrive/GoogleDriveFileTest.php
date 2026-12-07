@@ -156,6 +156,27 @@ class GoogleDriveFileTest extends GoogleDriveTestCase {
     $this->assertSame([], $this->googleApi->getRequests());
   }
 
+  public function testRequiresName(): void {
+    $tokenId = $this->createToken();
+
+    try {
+      GoogleDriveFile::create(FALSE)
+        ->setValues([
+          'token_id' => $tokenId,
+          'parents' => ['folder-1'],
+          'mime_type' => 'text/plain',
+          'file_base64' => base64_encode('content'),
+        ])
+        ->execute();
+      $this->fail('Expected an exception');
+    }
+    catch (\CRM_Core_Exception $e) {
+      $this->assertSame('mandatory_missing', $e->getErrorCode());
+      $this->assertSame(['name'], $e->getErrorData()['fields']);
+    }
+    $this->assertSame([], $this->googleApi->getRequests());
+  }
+
   public function testFailsOnGoogleError(): void {
     $tokenId = $this->createToken();
     $this->googleApi->queue(404, [

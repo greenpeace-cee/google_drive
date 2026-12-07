@@ -14,6 +14,12 @@ class GoogleDriveFile extends Generic\AbstractEntity {
           'fk_entity' => 'OAuthSysToken',
         ],
         [
+          'name' => 'name',
+          'required' => TRUE,
+          'data_type' => 'String',
+          'description' => 'Name of the file in Google Drive',
+        ],
+        [
           'name' => 'parents',
           'required' => TRUE,
           'data_type' => 'Array',
