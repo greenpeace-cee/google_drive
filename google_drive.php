@@ -7,8 +7,6 @@ if (file_exists($autoload)) {
   require_once $autoload;
 }
 
-use CRM_GoogleDrive_ExtensionUtil as E;
-
 /**
  * Implements hook_civicrm_config().
  *
