@@ -33,6 +33,11 @@ abstract class GoogleDriveTestCase extends TestCase implements HeadlessInterface
    */
   protected $uploadDir;
 
+  /**
+   * @var callable|null
+   */
+  private $tokenProviderListener;
+
   public function setUpHeadless() {
     // installMe() doesn't install requirements.
     return Test::headless()
@@ -52,6 +57,10 @@ abstract class GoogleDriveTestCase extends TestCase implements HeadlessInterface
   }
 
   protected function tearDown(): void {
+    if ($this->tokenProviderListener) {
+      \Civi::dispatcher()->removeListener('hook_civicrm_oauthProviders', $this->tokenProviderListener);
+    }
+    \Civi::cache('long')->delete('OAuthProvider_list');
     \CRM_Core_Config::singleton()->customFileUploadDir = $this->originalUploadDir;
     array_map('unlink', glob($this->uploadDir . '*'));
     rmdir($this->uploadDir);
@@ -61,15 +70,15 @@ abstract class GoogleDriveTestCase extends TestCase implements HeadlessInterface
   }
 
   /**
-   * Creates an OAuth client for the google_drive provider with a valid token.
+   * Creates an OAuth client and a system token.
    *
    * @return int
    *   The token ID.
    */
-  protected function createToken(): int {
+  protected function createToken(string $provider = 'google_drive', int $expiresIn = 3600): int {
     $clientId = OAuthClient::create(FALSE)
       ->setValues([
-        'provider' => 'google_drive',
+        'provider' => $provider,
         'guid' => 'test-client-id',
         'secret' => 'test-client-secret',
       ])
@@ -82,10 +91,30 @@ abstract class GoogleDriveTestCase extends TestCase implements HeadlessInterface
         'token_type' => 'Bearer',
         'access_token' => self::ACCESS_TOKEN,
         'refresh_token' => 'test-refresh-token',
-        'expires' => time() + 3600,
+        'expires' => time() + $expiresIn,
       ])
       ->execute()
       ->single()['id'];
+  }
+
+  /**
+   * Registers the OAuth provider "fake_token" (see FakeTokenProvider).
+   */
+  protected function useFakeTokenProvider(): void {
+    $this->tokenProviderListener = function ($event) {
+      $event->providers['fake_token'] = [
+        'name' => 'fake_token',
+        'title' => 'Fake token endpoint',
+        'class' => FakeTokenProvider::class,
+        'options' => [
+          'urlAuthorize' => 'https://oauth.example.org/authorize',
+          'urlAccessToken' => 'https://oauth.example.org/token',
+          'urlResourceOwnerDetails' => 'https://oauth.example.org/me',
+        ],
+      ];
+    };
+    \Civi::dispatcher()->addListener('hook_civicrm_oauthProviders', $this->tokenProviderListener);
+    \Civi::cache('long')->delete('OAuthProvider_list');
   }
 
   /**

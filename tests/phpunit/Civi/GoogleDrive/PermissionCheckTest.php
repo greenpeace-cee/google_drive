@@ -9,8 +9,8 @@ use Civi\GoogleDrive\Test\GoogleDriveTestCase;
 /**
  * Who can upload files.
  *
- * The action loads the File record and the token with permission checks,
- * whatever the caller's checkPermissions.
+ * The token is used without OAuth permissions: the action's own permission
+ * decides.
  *
  * @group headless
  */
@@ -20,8 +20,6 @@ class PermissionCheckTest extends GoogleDriveTestCase {
     'access CiviCRM',
     'access uploaded files',
     'administer CiviCRM',
-    'manage OAuth client',
-    'manage OAuth client secrets',
   ];
 
   private function upload(bool $checkPermissions): array {
@@ -49,7 +47,6 @@ class PermissionCheckTest extends GoogleDriveTestCase {
     return [
       'entity default' => ['administer CiviCRM', TRUE],
       'File record, unchecked call' => ['access uploaded files', FALSE],
-      'token, unchecked call' => ['manage OAuth client', FALSE],
     ];
   }
 
