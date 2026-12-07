@@ -97,10 +97,8 @@ abstract class GoogleDriveTestCase extends TestCase implements HeadlessInterface
   protected function createFile(string $content): int {
     $uri = 'test_' . bin2hex(random_bytes(4)) . '.pdf';
     file_put_contents($this->uploadDir . $uri, $content);
-    return \Civi\Api4\File::create(FALSE)
-      ->setValues(['uri' => $uri, 'mime_type' => 'application/pdf'])
-      ->execute()
-      ->single()['id'];
+    // API4 refuses to set uri since 6.13.
+    return (int) \CRM_Core_BAO_File::writeRecord(['uri' => $uri, 'mime_type' => 'application/pdf'])->id;
   }
 
   /**
