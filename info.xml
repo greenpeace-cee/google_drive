@@ -33,14 +33,15 @@
   </classloader>
   <civix>
     <namespace>CRM/GoogleDrive</namespace>
-    <format>23.02.1</format>
+    <format>26.10.3</format>
     <angularModule>crmGoogleDrive</angularModule>
   </civix>
   <requires>
     <ext>oauth-client</ext>
   </requires>
   <mixins>
-    <mixin>mgd-php@1.0.0</mixin>
+    <mixin>mgd-php@2.0.0</mixin>
     <mixin>setting-php@1.0.0</mixin>
+    <mixin>scan-classes@1.0.0</mixin>
   </mixins>
 </extension>
