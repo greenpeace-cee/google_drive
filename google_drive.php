@@ -47,6 +47,6 @@ function google_drive_civicrm_oauthProviders(&$providers) {
       'scopeSeparator' => ' ',
       'scopes' => ['https://www.googleapis.com/auth/drive'],
       'prompt' => 'select_account consent',
-    ]
+    ],
   ];
 }

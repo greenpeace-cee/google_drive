@@ -7,6 +7,7 @@ use Google\Client;
 use Google\Service\Drive\DriveFile;
 
 trait GoogleDriveTrait {
+
   protected function getDriveService(array $item) {
     $client = new Client();
     if (isset(\Civi::$statics[__TRAIT__]['httpClient'])) {

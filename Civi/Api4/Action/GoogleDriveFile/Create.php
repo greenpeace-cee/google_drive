@@ -19,7 +19,7 @@ class Create extends BasicCreateAction {
       'data' => $content,
       'mimeType' => $item['mime_type'],
       'uploadType' => 'multipart',
-      'fields' => 'id,webViewLink,webContentLink'
+      'fields' => 'id,webViewLink,webContentLink',
     ]);
     $this->addFileToResponse($file, $item);
     return $item;
