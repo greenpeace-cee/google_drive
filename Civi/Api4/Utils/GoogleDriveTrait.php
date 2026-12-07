@@ -12,6 +12,10 @@ trait GoogleDriveTrait {
       ->execute()
       ->single();
     $client = new Client();
+    if (isset(\Civi::$statics[__TRAIT__]['httpClient'])) {
+      // Set by tests to fake Google's API.
+      $client->setHttpClient(\Civi::$statics[__TRAIT__]['httpClient']);
+    }
     $client->setConfig('retry', ['retries' => 2]);
     $client->addScope(\Google\Service\Drive::DRIVE);
     $client->setAccessToken($token['access_token']);
